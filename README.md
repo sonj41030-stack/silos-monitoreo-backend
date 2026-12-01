@@ -1,87 +1,55 @@
 # Silos Monitoreo - Backend
 
-Microservicios en Spring Boot para la app Android de monitoreo de silos (DSY1105).
+Tres microservicios Spring Boot 3.5 (Java 17) con MySQL 8.4. Los consume la app Android `silos-monitoreo-android`.
 
-Repositorio de la app: https://github.com/sonj41030-stack/silos-monitoreo-android
+| Servicio | Puerto | Base de datos | Build | Responsabilidad |
+|---|---|---|---|---|
+| ms-auth | 8081 | silos_auth_db | Maven | Registro, login (JWT) y gestion de usuarios |
+| ms-silos | 8082 | silos_core_db | Gradle | Granjas, silos y ajuste de nivel |
+| ms-movimientos | 8083 | silos_mov_db | Gradle | Historial de entradas y salidas |
 
-## Integrantes
+Los tres comparten el secreto JWT (`JWT_SECRET`, minimo 32 caracteres). Swagger en `http://localhost:<puerto>/swagger-ui.html`.
 
-- Edixon Cabriless (sonj41030-stack)
+## Arranque rapido (IntelliJ)
 
-## Microservicios
+1. Base de datos: `docker compose up -d` (solo MySQL; crea las 3 bases).
+2. `ms-auth`: `.\mvnw spring-boot:run` dentro de `ms-auth`.
+3. `ms-silos`: `.\gradlew.bat bootRun` dentro de `ms-silos`.
+4. `ms-movimientos`: `.\gradlew.bat bootRun` dentro de `ms-movimientos`.
 
-| Servicio | Puerto | Base de datos | Responsabilidad |
-|---|---|---|---|
-| ms-auth | 8081 | silos_auth_db | Registro, login con JWT y gestion de usuarios |
-| ms-silos | 8082 | silos_core_db | Granjas y silos (CRUD) y ajuste de nivel |
-| ms-movimientos | 8083 | silos_mov_db | Registro e historial de movimientos |
+Los datos de ejemplo se cargan solos (DataSeeder): 3 usuarios, 3 granjas y 7 silos.
 
-Los tres usan MySQL y validan el mismo JWT (variable `JWT_SECRET`, minimo 32 caracteres).
+## Arranque todo en Docker
 
-## Endpoints
+`docker compose --profile full up -d --build`
 
-### ms-auth (8081)
-
-| Metodo | Ruta | Acceso |
-|---|---|---|
-| POST | /api/auth/register | Publico |
-| POST | /api/auth/login | Publico |
-| GET | /api/auth/me | Autenticado |
-| GET | /api/usuarios | ADMINISTRADOR |
-| PUT | /api/usuarios/{id}/rol | ADMINISTRADOR |
-| DELETE | /api/usuarios/{id} | ADMINISTRADOR |
-| PUT | /api/usuarios/{id}/activar | ADMINISTRADOR |
-
-### ms-silos (8082)
-
-| Metodo | Ruta | Descripcion |
-|---|---|---|
-| GET | /api/granjas | Lista granjas con sus silos |
-| GET | /api/granjas/{id} | Detalle de una granja |
-| GET | /api/silos | Lista silos |
-| GET | /api/silos/{id} | Detalle de un silo |
-| POST | /api/silos | Crea un silo (ADMINISTRADOR) |
-| PUT | /api/silos/{id} | Edita un silo (ADMINISTRADOR) |
-| DELETE | /api/silos/{id} | Borrado logico (ADMINISTRADOR) |
-| POST | /api/silos/{id}/movimientos | Ajusta el nivel por entrada o salida |
-
-### ms-movimientos (8083)
-
-| Metodo | Ruta | Descripcion |
-|---|---|---|
-| POST | /api/movimientos | Registra un movimiento |
-| GET | /api/movimientos | Historial (filtro opcional `siloId`) |
-| GET | /api/movimientos/{id} | Detalle de un movimiento |
-
-Todos los endpoints, salvo register y login, requieren `Authorization: Bearer <token>`.
-Swagger de cada servicio: `http://localhost:<puerto>/swagger-ui.html`.
+No mezcles este modo con los servicios corriendo en IntelliJ: usan los mismos puertos.
 
 ## Usuarios de prueba
 
 | Correo | Clave | Rol |
 |---|---|---|
-| admin@silos.com | admin123 | ADMINISTRADOR |
 | operador@silos.com | operador123 | OPERADOR |
+| admin@silos.com | admin123 | ADMINISTRADOR |
 | jefe@silos.com | jefe123 | JEFATURA |
 
-## Pasos para ejecutar
+## Endpoints
 
-Requisitos: JDK 17 o superior y Docker.
+**ms-auth**: `POST /api/auth/register`, `POST /api/auth/login` (publicos), `GET /api/auth/me`, `GET /api/usuarios`, `PUT /api/usuarios/{id}/rol`, `DELETE /api/usuarios/{id}`, `PUT /api/usuarios/{id}/activar` (solo ADMINISTRADOR).
 
-1. Base de datos: `docker compose up -d` (en la raiz del repo).
-2. ms-auth: `cd ms-auth` y `.\mvnw spring-boot:run`
-3. ms-silos: `cd ms-silos` y `.\gradlew.bat bootRun`
-4. ms-movimientos: `cd ms-movimientos` y `.\gradlew.bat bootRun`
+**ms-silos**: `GET /api/granjas`, `GET /api/granjas/{id}`, `GET /api/silos?estado=`, `GET /api/silos/{id}`, `POST|PUT|DELETE /api/silos` (ADMINISTRADOR), `POST /api/silos/{id}/movimientos` (ADMINISTRADOR u OPERADOR).
 
-Variables opcionales: `DB_PASSWORD` y `JWT_SECRET`. Los valores por defecto son
-solo para desarrollo y evaluacion.
+**ms-movimientos**: `GET /api/movimientos?siloId=&tipo=`, `GET /api/movimientos/{id}`, `POST` y `PUT /api/movimientos/{id}` (ADMINISTRADOR u OPERADOR), `DELETE /api/movimientos/{id}` (ADMINISTRADOR).
+
+Errores en JSON con timestamp, status, error, message y path (400, 401, 403, 404, 409).
 
 ## Pruebas
 
 - ms-auth: `.\mvnw test`
 - ms-silos y ms-movimientos: `.\gradlew.bat test`
 
-## Ramas
+Los tests `contextLoads` necesitan MySQL arriba. Los demas usan Mockito.
 
-La rama principal es `main`. El trabajo se hizo en ramas `feature/...` y se integro
-con Pull Requests.
+## Variables de entorno
+
+`DB_PASSWORD` (por defecto root1234) y `JWT_SECRET`. Los valores por defecto son solo para desarrollo y evaluacion.
