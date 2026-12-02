@@ -7,6 +7,7 @@ import com.sonj.mssilos.service.SiloService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -39,14 +40,14 @@ public class SiloController {
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Operation(summary = "Crea un silo (solo administrador)")
-    public SiloResponse crear(@RequestBody SiloRequest req) {
+    public SiloResponse crear(@Valid @RequestBody SiloRequest req) {
         return service.crearSilo(req);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Operation(summary = "Edita un silo (solo administrador)")
-    public SiloResponse actualizar(@PathVariable String id, @RequestBody SiloRequest req) {
+    public SiloResponse actualizar(@PathVariable String id, @Valid @RequestBody SiloRequest req) {
         return service.actualizarSilo(id, req);
     }
 
@@ -61,7 +62,7 @@ public class SiloController {
     @PostMapping("/{id}/movimientos")
     @PreAuthorize("hasAnyRole('ADMINISTRADOR','OPERADOR')")
     @Operation(summary = "Ajusta el nivel del silo con una ENTRADA o SALIDA en kilos")
-    public SiloResponse ajustar(@PathVariable String id, @RequestBody AjusteSiloRequest req) {
+    public SiloResponse ajustar(@PathVariable String id, @Valid @RequestBody AjusteSiloRequest req) {
         return service.ajustarSilo(id, req);
     }
 }
