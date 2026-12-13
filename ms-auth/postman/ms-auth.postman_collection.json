@@ -3,74 +3,442 @@
     "name": "ms-auth",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8081" },
-    { "key": "token", "value": "" },
-    { "key": "userId", "value": "" },
-    { "key": "adminEmail", "value": "admin@silos.com" },
-    { "key": "adminPass", "value": "admin123" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@silos.com"
+    },
+    {
+      "key": "adminPass",
+      "value": "admin123"
+    },
+    {
+      "key": "codigo",
+      "value": ""
+    }
   ],
   "item": [
     {
       "name": "1. Registrar usuario de prueba",
-      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('201 creado', () => pm.response.to.have.status(201));" ] } } ],
-      "request": { "method": "POST", "auth": { "type": "noauth" }, "header": [ { "key": "Content-Type", "value": "application/json" } ],
-        "body": { "mode": "raw", "raw": "{\"nombre\":\"Prueba Postman\",\"email\":\"prueba{{$timestamp}}@silos.com\",\"contrasena\":\"clave123\",\"fechaNacimiento\":\"1995-05-10\",\"rol\":\"OPERADOR\"}" },
-        "url": "{{baseUrl}}/api/auth/register" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 creado', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\":\"Prueba Postman\",\"email\":\"prueba{{$timestamp}}@silos.com\",\"contrasena\":\"clave123\",\"fechaNacimiento\":\"1995-05-10\",\"rol\":\"OPERADOR\"}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
     },
     {
       "name": "2. Login operador",
-      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('200 ok', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('token', pm.response.json().token);" ] } } ],
-      "request": { "method": "POST", "auth": { "type": "noauth" }, "header": [ { "key": "Content-Type", "value": "application/json" } ],
-        "body": { "mode": "raw", "raw": "{\"email\":\"operador@silos.com\",\"contrasena\":\"operador123\",\"rol\":\"OPERADOR\"}" },
-        "url": "{{baseUrl}}/api/auth/login" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"operador@silos.com\",\"contrasena\":\"operador123\",\"rol\":\"OPERADOR\"}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
     },
     {
       "name": "3. Login con clave incorrecta (401)",
-      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('401', () => pm.response.to.have.status(401));" ] } } ],
-      "request": { "method": "POST", "auth": { "type": "noauth" }, "header": [ { "key": "Content-Type", "value": "application/json" } ],
-        "body": { "mode": "raw", "raw": "{\"email\":\"operador@silos.com\",\"contrasena\":\"mala\",\"rol\":\"OPERADOR\"}" },
-        "url": "{{baseUrl}}/api/auth/login" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"operador@silos.com\",\"contrasena\":\"mala\",\"rol\":\"OPERADOR\"}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
     },
     {
       "name": "4. Mi perfil (/me)",
-      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('200 ok', () => pm.response.to.have.status(200));" ] } } ],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me"
+      }
     },
     {
       "name": "5. Listar usuarios como operador (403)",
-      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('403', () => pm.response.to.have.status(403));" ] } } ],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/usuarios" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/usuarios"
+      }
     },
     {
       "name": "6. Login administrador",
-      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('200 ok', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('token', pm.response.json().token);" ] } } ],
-      "request": { "method": "POST", "auth": { "type": "noauth" }, "header": [ { "key": "Content-Type", "value": "application/json" } ],
-        "body": { "mode": "raw", "raw": "{\"email\":\"{{adminEmail}}\",\"contrasena\":\"{{adminPass}}\",\"rol\":\"ADMINISTRADOR\"}" },
-        "url": "{{baseUrl}}/api/auth/login" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{adminEmail}}\",\"contrasena\":\"{{adminPass}}\",\"rol\":\"ADMINISTRADOR\"}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
     },
     {
       "name": "7. Listar usuarios como admin",
-      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('200 ok', () => pm.response.to.have.status(200));", "const u = pm.response.json().find(x => x.email.startsWith('prueba'));", "if (u) { pm.collectionVariables.set('userId', u.id); }" ] } } ],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/usuarios" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));",
+              "const u = pm.response.json().find(x => x.email.startsWith('prueba'));",
+              "if (u) { pm.collectionVariables.set('userId', u.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/usuarios"
+      }
     },
     {
       "name": "8. Cambiar rol del usuario de prueba",
-      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('200 ok', () => pm.response.to.have.status(200));", "pm.test('rol JEFATURA', () => pm.expect(pm.response.json().rol).to.eql('JEFATURA'));" ] } } ],
-      "request": { "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ],
-        "body": { "mode": "raw", "raw": "{\"rol\":\"JEFATURA\"}" },
-        "url": "{{baseUrl}}/api/usuarios/{{userId}}/rol" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));",
+              "pm.test('rol JEFATURA', () => pm.expect(pm.response.json().rol).to.eql('JEFATURA'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rol\":\"JEFATURA\"}"
+        },
+        "url": "{{baseUrl}}/api/usuarios/{{userId}}/rol"
+      }
     },
     {
       "name": "9. Desactivar usuario de prueba",
-      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('200 ok', () => pm.response.to.have.status(200));", "pm.test('inactivo', () => pm.expect(pm.response.json().activo).to.eql(false));" ] } } ],
-      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/usuarios/{{userId}}" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));",
+              "pm.test('inactivo', () => pm.expect(pm.response.json().activo).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/usuarios/{{userId}}"
+      }
     },
     {
       "name": "10. Reactivar usuario de prueba",
-      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('200 ok', () => pm.response.to.have.status(200));", "pm.test('activo', () => pm.expect(pm.response.json().activo).to.eql(true));" ] } } ],
-      "request": { "method": "PUT", "url": "{{baseUrl}}/api/usuarios/{{userId}}/activar" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));",
+              "pm.test('activo', () => pm.expect(pm.response.json().activo).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/usuarios/{{userId}}/activar"
+      }
+    },
+    {
+      "name": "11. Login supervisor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"supervisor@silos.com\", \"contrasena\": \"supervisor123\", \"rol\": \"SUPERVISOR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Editar perfil",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/me",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Sofía Supervisora\", \"fechaNacimiento\": \"1992-03-03\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Cambiar contraseña",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/me/contrasena",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"contrasenaActual\": \"supervisor123\", \"nuevaContrasena\": \"supervisor1234\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Recuperar contraseña (solicitar código)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/recuperar",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"operador@silos.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('codigo', pm.response.json().codigo);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Restablecer contraseña",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/restablecer",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"operador@silos.com\", \"codigo\": \"{{codigo}}\", \"nuevaContrasena\": \"operador123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

@@ -88,4 +88,25 @@ class SiloControllerSecurityTest {
         mvc.perform(get("/api/silos").param("estado", "OTRO").header("Authorization", bearer("ADMINISTRADOR")))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void supervisor_puedeListarGranjas() throws Exception {
+        mvc.perform(get("/api/granjas").header("Authorization", bearer("SUPERVISOR")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void supervisor_noPuedeEliminarSilo_devuelve403() throws Exception {
+        mvc.perform(delete("/api/silos/no-existe").header("Authorization", bearer("SUPERVISOR")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void supervisor_noPuedeAjustarSilo_devuelve403() throws Exception {
+        mvc.perform(post("/api/silos/no-existe/movimientos")
+                        .header("Authorization", bearer("SUPERVISOR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tipo\":\"ENTRADA\",\"cantidadKg\":10}"))
+                .andExpect(status().isForbidden());
+    }
 }

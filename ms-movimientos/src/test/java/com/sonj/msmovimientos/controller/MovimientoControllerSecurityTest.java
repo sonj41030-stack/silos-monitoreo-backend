@@ -90,4 +90,25 @@ class MovimientoControllerSecurityTest {
         mvc.perform(get("/api/movimientos").param("tipo", "OTRO").header("Authorization", bearer("ADMINISTRADOR")))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void supervisor_puedeListar() throws Exception {
+        mvc.perform(get("/api/movimientos").header("Authorization", bearer("SUPERVISOR")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void supervisor_noPuedeRegistrar_devuelve403() throws Exception {
+        mvc.perform(post("/api/movimientos")
+                        .header("Authorization", bearer("SUPERVISOR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void supervisor_noPuedeEliminar_devuelve403() throws Exception {
+        mvc.perform(delete("/api/movimientos/no-existe").header("Authorization", bearer("SUPERVISOR")))
+                .andExpect(status().isForbidden());
+    }
 }

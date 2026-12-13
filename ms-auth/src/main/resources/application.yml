@@ -17,3 +17,6 @@ app:
   jwt:
     secret: ${JWT_SECRET:silos-monitoreo-clave-secreta-de-al-menos-32-bytes-2026}
     expiration-ms: 28800000
+  recuperacion:
+    # Modo academico: sin correo, el codigo se devuelve en la respuesta. En produccion: false.
+    exponer-codigo: ${EXPONER_CODIGO:true}

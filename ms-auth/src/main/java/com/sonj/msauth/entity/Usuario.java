@@ -2,6 +2,8 @@ package com.sonj.msauth.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -32,12 +34,21 @@ public class Usuario {
     private LocalDate fechaNacimiento;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)
     private RolUsuario rol;
 
     @Builder.Default
     @Column(nullable = false)
     private boolean activo = true;
+
+    /** Hash (BCrypt) del codigo de recuperacion de contrasena; null si no hay una solicitud vigente. */
+    @Column(name = "reset_codigo_hash")
+    private String resetCodigoHash;
+
+    /** Fecha y hora limite de validez del codigo de recuperacion. */
+    @Column(name = "reset_codigo_expira")
+    private LocalDateTime resetCodigoExpira;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
